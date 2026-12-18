@@ -1,0 +1,6 @@
+[build]
+# Disable this line so that tests can be built on host machines.
+# target = "thumbv7em-none-eabihf"
+
+# Note: `-Tlink.x` is added by embassy-stm32's `memory-x` feature; adding it here too would
+# include memory.x twice.

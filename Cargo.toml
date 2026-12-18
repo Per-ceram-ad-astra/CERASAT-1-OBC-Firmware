@@ -1,0 +1,26 @@
+[workspace]
+members = ["ceram_obc_firmware", "ceram_obc_logic", "ceram_obc_telecommands"]
+
+# Set the default member, which is used when you run `cargo embed` from the
+# workspace root.
+default-members = ["ceram_obc_firmware"]
+
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+[workspace.lints.clippy]
+# "deny" means that violations will cause the build to fail.
+# "warn" means that violations will be reported, but will not fail the build.
+all         = "warn"
+pedantic    = "warn"
+nursery     = "warn"
+cargo       = "warn"
+restriction = "warn"

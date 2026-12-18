@@ -3,6 +3,9 @@ name = "ceram_obc_firmware"
 version = "0.1.0"
 edition = "2024"
 
+[lints]
+workspace = true
+
 [dependencies]
 # Internal crates.
 ceram_obc_logic = { path = "../ceram_obc_logic" }

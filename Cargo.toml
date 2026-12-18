@@ -7,9 +7,6 @@ default-members = ["ceram_obc_firmware"]
 
 resolver = "3"
 
-[workspace.package]
-edition = "2024"
-
 [profile.dev]
 panic = "abort"
 

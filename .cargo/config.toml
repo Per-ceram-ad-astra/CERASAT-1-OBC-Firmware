@@ -2,5 +2,7 @@
 # Disable this line so that tests can be built on host machines.
 # target = "thumbv7em-none-eabihf"
 
-# Note: `-Tlink.x` is added by embassy-stm32's `memory-x` feature; adding it here too would
-# include memory.x twice.
+[target.thumbv7em-none-eabihf]
+# Required: cortex-m-rt's link.x defines the vector table and entry point. Without it the ELF
+# has no loadable segments. (embassy-stm32's `memory-x` feature only provides memory.x.)
+rustflags = ["-C", "link-arg=-Tlink.x"]

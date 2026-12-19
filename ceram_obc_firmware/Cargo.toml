@@ -14,6 +14,7 @@ ceram_obc_telecommands = { path = "../ceram_obc_telecommands" }
 # External crates.
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = "0.7.5"
+rtt-target = "0.6.1"
 static_cell = "2.1.1"
 heapless = "0.9"
 serde = { version = "1", default-features = false, features = ["derive"] }

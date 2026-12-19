@@ -97,6 +97,11 @@ fn embassy_uptime_ms() -> u32 {
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
+    // First, so a probe sees output (and panics) before anything else is set up. The default
+    // mode drops output when the buffer is full, so this never blocks without a probe attached.
+    rtt_target::rtt_init_print!();
+    rtt_target::rprintln!("RTT up. Booting CERAM-SAT-1 OBC...");
+
     // Clocks: HSI 16 MHz as SYSCLK (as in the C firmware); HSI48 for the RNG.
     let mut cfg = embassy_stm32::Config::default();
     {
@@ -193,6 +198,7 @@ async fn main(spawner: Spawner) {
         umbilical_uart: uart::debug_print,
         uhf_radio: comms::downlink_log_message,
         file: fs::log_file_sink,
+        rtt: rtt_sink,
     });
     uart::debug_print(
         "\n\n========================= Booting CERAM-SAT-1 OBC =========================\n",
@@ -277,8 +283,14 @@ async fn main(spawner: Spawner) {
     spawner.spawn(upkeep::background_upkeep().unwrap());
 }
 
+fn rtt_sink(msg: &str) {
+    rtt_target::rprint!("{}", msg);
+}
+
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
+    // RTT first: it works even if the panic came from (or before) the UART code.
+    rtt_target::rprintln!("\nPANIC: {}", info);
     let _ = write!(uart::DebugWriter, "\nPANIC: {info}\n");
     cortex_m::peripheral::SCB::sys_reset();
 }

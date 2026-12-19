@@ -1,6 +1,5 @@
 [build]
 target = "thumbv7em-none-eabihf"
 
-[target.thumbv7em-none-eabihf]
-# linker = "arm-none-eabi-ld"
-rustflags = ["-C", "link-arg=-Tlink.x"]
+# `-Tlink.x` comes from the workspace root's .cargo/config.toml (cargo merges both files);
+# repeating it here would define the memory regions twice.

@@ -60,7 +60,9 @@ impl LogSink {
     pub const FILE: Self = Self(1 << 1);
     pub const UMBILICAL_UART: Self = Self(1 << 2);
     pub const UNKNOWN: Self = Self(1 << 3);
-    pub const ALL: Self = Self((1 << 4) - 1);
+    /// SEGGER RTT, read by a debug probe. Not in the C firmware; output is dropped when no probe is attached.
+    pub const RTT: Self = Self(1 << 4);
+    pub const ALL: Self = Self((1 << 5) - 1);
 
     /// All sinks except those in `exceptions` (C: `LOG_all_sinks_except()`).
     #[must_use]
@@ -151,13 +153,14 @@ pub struct SystemConfig {
     pub severity_mask: u32,
 }
 
-pub const NUMBER_OF_SINKS: usize = 3;
+pub const NUMBER_OF_SINKS: usize = 4;
 pub const NUMBER_OF_SYSTEMS: usize = 15;
 
 const DEFAULT_SINKS: [SinkConfig; NUMBER_OF_SINKS] = [
     SinkConfig { sink: LogSink::UHF_RADIO, name: "UHF_RADIO", enabled: false, severity_mask: SEVERITY_MASK_ALL_EXCEPT_DEBUG },
     SinkConfig { sink: LogSink::FILE, name: "FILE", enabled: false, severity_mask: SEVERITY_MASK_ALL_EXCEPT_DEBUG },
     SinkConfig { sink: LogSink::UMBILICAL_UART, name: "UMBILICAL", enabled: true, severity_mask: SEVERITY_MASK_ALL_EXCEPT_DEBUG },
+    SinkConfig { sink: LogSink::RTT, name: "RTT", enabled: true, severity_mask: SEVERITY_MASK_ALL_EXCEPT_DEBUG },
 ];
 
 macro_rules! sys {
@@ -215,6 +218,7 @@ pub struct SinkHandlers {
     pub umbilical_uart: fn(&str),
     pub uhf_radio: fn(&str),
     pub file: fn(&str),
+    pub rtt: fn(&str),
 }
 
 fn noop_sink(_: &str) {}
@@ -223,6 +227,7 @@ static HANDLERS: Mutex<Cell<SinkHandlers>> = Mutex::new(Cell::new(SinkHandlers {
     umbilical_uart: noop_sink,
     uhf_radio: noop_sink,
     file: noop_sink,
+    rtt: noop_sink,
 }));
 
 pub fn set_sink_handlers(handlers: SinkHandlers) {
@@ -317,6 +322,9 @@ pub fn log_message_fmt(system: LogSystem, severity: LogSeverity, sink_mask: LogS
     }
     if send_to[2] {
         (handlers.umbilical_uart)(&full);
+    }
+    if send_to[3] {
+        (handlers.rtt)(&full);
     }
 }
 
@@ -477,7 +485,7 @@ mod tests {
 
     #[test]
     fn test_log_message_format_and_memory_table() {
-        set_sink_handlers(SinkHandlers { umbilical_uart: capture, uhf_radio: noop_sink, file: noop_sink });
+        set_sink_handlers(SinkHandlers { umbilical_uart: capture, uhf_radio: noop_sink, file: noop_sink, rtt: noop_sink });
         crate::log_message!(LogSystem::Telecommand, LogSeverity::Normal, LogSink::ALL, "Hello, {}!", "world");
         let idx = memory_table_index_of_most_recent_entry();
         let msg = memory_table_message_at(idx);
@@ -498,8 +506,9 @@ mod tests {
 
     #[test]
     fn test_sink_masks() {
-        assert_eq!(LogSink::all_except(LogSink::FILE).0, 0b1101);
+        assert_eq!(LogSink::all_except(LogSink::FILE).0, 0b1_1101);
         assert_eq!(sink_from_name("umbilical"), Some(LogSink::UMBILICAL_UART));
+        assert_eq!(sink_from_name("rtt"), Some(LogSink::RTT));
         assert_eq!(system_from_name("EPS"), Some(LogSystem::Eps));
     }
 }

@@ -3,7 +3,7 @@
 use crate::timekeeping::utc_to_unix_seconds;
 
 /// Parse a `#TIMEA` ASCII log into Unix time (ms). `None` if malformed or the UTC status isn't
-/// `VALID`. (The C version validated but never wrote its output.)
+/// `VALID`. Unlike the C, also rejects out-of-range date/time fields.
 #[must_use]
 pub fn parse_timea_to_unix_ms(s: &str) -> Option<u64> {
     let mut tokens: heapless::Vec<&str, 25> = heapless::Vec::new();

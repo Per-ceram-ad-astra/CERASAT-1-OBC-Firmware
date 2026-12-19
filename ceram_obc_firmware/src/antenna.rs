@@ -103,7 +103,7 @@ pub fn cancel_deployment_system_activation(bus: Bus) -> Result<(), AntError> {
     send(bus, &[0xA9])
 }
 
-/// Raw 10-bit temperature reading. (The C never filled in its result.)
+/// Raw 10-bit temperature reading.
 pub fn measure_temp(bus: Bus) -> Result<u16, AntError> {
     send(bus, &[0xC0])?;
     let mut rx = [0u8; 2];
@@ -125,8 +125,7 @@ pub fn report_antenna_deployment_activation_count(bus: Bus, antenna: u8) -> Resu
     Ok(rx[0])
 }
 
-/// Cumulative activation time in ms (the system reports 50 ms units). (The C never filled in
-/// its result.)
+/// Cumulative activation time in ms (the system reports 50 ms units).
 pub fn get_antenna_deployment_activation_time_ms(bus: Bus, antenna: u8) -> Result<u32, AntError> {
     send(bus, &[antenna_cmd(0xB4, antenna)?])?;
     let mut rx = [0u8; 2];

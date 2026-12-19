@@ -115,48 +115,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ceram_obc_firmware"
-version = "0.1.0"
-dependencies = [
- "ceram_obc_logic",
- "ceram_obc_telecommands",
- "cortex-m",
- "cortex-m-rt",
- "embassy-executor",
- "embassy-futures",
- "embassy-stm32",
- "embassy-sync 0.9.0",
- "embassy-time",
- "heapless",
- "rtt-target",
- "serde",
- "serde-json-core",
- "sha2",
- "static_cell",
-]
-
-[[package]]
-name = "ceram_obc_logic"
-version = "0.1.0"
-dependencies = [
- "ceram_obc_telecommands",
- "critical-section",
- "heapless",
- "littlefs2-sys",
- "serde",
- "serde-json-core",
-]
-
-[[package]]
-name = "ceram_obc_telecommands"
-version = "0.1.0"
-dependencies = [
- "heapless",
- "serde",
- "serde-json-core",
-]
-
-[[package]]
 name = "cexpr"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1285,6 +1243,48 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "de437e2a6208b014ab52972a27e59b33fa2920d3e00fe05026167a1c509d19cc"
 dependencies = [
  "vcell",
+]
+
+[[package]]
+name = "waxsat_obc_firmware"
+version = "0.1.0"
+dependencies = [
+ "cortex-m",
+ "cortex-m-rt",
+ "embassy-executor",
+ "embassy-futures",
+ "embassy-stm32",
+ "embassy-sync 0.9.0",
+ "embassy-time",
+ "heapless",
+ "rtt-target",
+ "serde",
+ "serde-json-core",
+ "sha2",
+ "static_cell",
+ "waxsat_obc_logic",
+ "waxsat_obc_telecommands",
+]
+
+[[package]]
+name = "waxsat_obc_logic"
+version = "0.1.0"
+dependencies = [
+ "critical-section",
+ "heapless",
+ "littlefs2-sys",
+ "serde",
+ "serde-json-core",
+ "waxsat_obc_telecommands",
+]
+
+[[package]]
+name = "waxsat_obc_telecommands"
+version = "0.1.0"
+dependencies = [
+ "heapless",
+ "serde",
+ "serde-json-core",
 ]
 
 [[package]]

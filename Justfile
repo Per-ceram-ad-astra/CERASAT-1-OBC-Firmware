@@ -1,5 +1,5 @@
-# CERAM-OBC-Firmware Justfile
-# Firmware for the CERAM-SAT-1 mission, targeting STM32L4-based OBC.
+# WAXSAT-1-OBC-Firmware Justfile
+# Firmware for the WAXSAT-1 mission, targeting STM32L4-based OBC.
 
 # Set the target triple for ARM Cortex-M4F (STM32L4).
 target := "thumbv7em-none-eabihf"
@@ -21,8 +21,8 @@ setup:
 
 # Run host-side logic tests.
 test:
-    cargo test -p ceram_obc_logic
-    cargo test -p ceram_obc_telecommands
+    cargo test -p waxsat_obc_logic
+    cargo test -p waxsat_obc_telecommands
 
 # Run the Clippy linter.
 check:
@@ -30,8 +30,8 @@ check:
     cargo clippy --workspace --target {{target}} --all-features -- -D warnings
 
     # Check the packages that build on all targets. Checks tests.
-    cargo clippy -p ceram_obc_logic --all-features
-    cargo clippy -p ceram_obc_telecommands --all-features
+    cargo clippy -p waxsat_obc_logic --all-features
+    cargo clippy -p waxsat_obc_telecommands --all-features
 
 # Format the code using rustfmt.
 format:

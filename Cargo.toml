@@ -1,9 +1,9 @@
 [workspace]
-members = ["ceram_obc_firmware", "ceram_obc_logic", "ceram_obc_telecommands"]
+members = ["waxsat_obc_firmware", "waxsat_obc_logic", "waxsat_obc_telecommands"]
 
 # Set the default member, which is used when you run `cargo embed` from the
 # workspace root.
-default-members = ["ceram_obc_firmware"]
+default-members = ["waxsat_obc_firmware"]
 
 resolver = "3"
 

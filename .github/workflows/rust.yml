@@ -29,8 +29,8 @@ jobs:
 
       - name: Run tests
         run: |
-          cargo test -p ceram_obc_logic
-          cargo test -p ceram_obc_telecommands
+          cargo test -p waxsat_obc_logic
+          cargo test -p waxsat_obc_telecommands
 
       - name: Run Clippy (Linter)
         run: |
@@ -38,8 +38,8 @@ jobs:
           cargo clippy --workspace --target thumbv7em-none-eabihf --all-features -- -D warnings
 
           # Check the packages that build on all targets. Checks tests.
-          cargo clippy -p ceram_obc_logic --all-features
-          cargo clippy -p ceram_obc_telecommands --all-features
+          cargo clippy -p waxsat_obc_logic --all-features
+          cargo clippy -p waxsat_obc_telecommands --all-features
 
       - name: Run fmt check (validate code formatting)
         run: cargo fmt --all -- --check

@@ -1,15 +1,15 @@
-# CERAM-OBC-Firmware
+# WAXSAT-1-OBC-Firmware
 
-Firmware for the CERAM-SAT-1 mission's onboard computer (STM32L4R5ZI). A Rust/Embassy port of
+Firmware for the WAXSAT-1 mission's onboard computer (STM32L4R5ZI). A Rust/Embassy port of
 the [CTS-SAT-1 C firmware](https://github.com/CalgaryToSpace/CTS-SAT-1-OBC-Firmware), with the
 CTS-SAT-1 OBC pinout. All 242 CTS-SAT-1 telecommands exist under the same names.
 
 ## Layout
 
-- `ceram_obc_logic`: hardware-independent logic (EPS/ADCS/GNSS packet parsing, LittleFS wrapper,
+- `waxsat_obc_logic`: hardware-independent logic (EPS/ADCS/GNSS packet parsing, LittleFS wrapper,
   logging, agenda, KISS, heatshrink, ...). Tested on the host.
-- `ceram_obc_telecommands`: telecommand definitions, argument structs, and parsing. Tested on the host.
-- `ceram_obc_firmware`: the Embassy firmware (drivers, tasks, telecommand handlers).
+- `waxsat_obc_telecommands`: telecommand definitions, argument structs, and parsing. Tested on the host.
+- `waxsat_obc_firmware`: the Embassy firmware (drivers, tasks, telecommand handlers).
 
 ## Telecommand format
 
@@ -20,7 +20,7 @@ name({"arg":value,...})
 name({"arg":value})@{"tssent":1700000000000,"tsexec":1700000060000,"resp_fname":"out.txt","sha256":"<hex>"}
 ```
 
-- Arguments are a JSON object matching the argument struct in `ceram_obc_telecommands/src/args/`.
+- Arguments are a JSON object matching the argument struct in `waxsat_obc_telecommands/src/args/`.
   Commands with no arguments take `()` or `({})`.
 - The optional `@{...}` envelope carries the CTS-SAT-1 suffix tags. `sha256` covers the line up to
   and including the closing `)`.

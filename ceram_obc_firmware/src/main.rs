@@ -287,10 +287,47 @@ fn rtt_sink(msg: &str) {
     rtt_target::rprint!("{}", msg);
 }
 
+/// Set by the first panic or fault. A second one (e.g. a fault inside RTT's own printing) resets at once.
+static DYING: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+
+fn reset_if_already_dying() {
+    if DYING.swap(true, core::sync::atomic::Ordering::Relaxed) {
+        cortex_m::peripheral::SCB::sys_reset();
+    }
+}
+
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
-    // RTT first: it works even if the panic came from (or before) the UART code.
+    reset_if_already_dying();
+    // Raw UART first: it works even if the panic came from the UART driver or from RTT.
+    let _ = write!(uart::EmergencyDebugWriter, "\nPANIC: {info}\n");
     rtt_target::rprintln!("\nPANIC: {}", info);
-    let _ = write!(uart::DebugWriter, "\nPANIC: {info}\n");
+    cortex_m::peripheral::SCB::sys_reset();
+}
+
+/// C: `HardFault_Handler()`. MemManage/BusFault/UsageFault aren't enabled, so they escalate here.
+/// Logs to the raw debug UART and RTT only: the radio and file sinks need `Shared` state, which
+/// is off-limits in an exception (and may be what faulted). Then resets, like the C handler.
+#[cortex_m_rt::exception]
+unsafe fn HardFault(ef: &cortex_m_rt::ExceptionFrame) -> ! {
+    reset_if_already_dying();
+    // SAFETY: reading the fault status/address registers has no side effects.
+    let scb = unsafe { &*cortex_m::peripheral::SCB::PTR };
+    let mut msg: heapless::String<192> = heapless::String::new();
+    let _ = write!(
+        msg,
+        "\nHardFault_Handler() -> pc=0x{:08X} lr=0x{:08X} xpsr=0x{:08X} cfsr=0x{:08X} hfsr=0x{:08X} mmfar=0x{:08X} bfar=0x{:08X}\n",
+        ef.pc(),
+        ef.lr(),
+        ef.xpsr(),
+        scb.cfsr.read(),
+        scb.hfsr.read(),
+        scb.mmfar.read(),
+        scb.bfar.read(),
+    );
+    for _ in 0..3 {
+        uart::emergency_debug_write(msg.as_bytes());
+    }
+    rtt_target::rprint!("{}", msg.as_str());
     cortex_m::peripheral::SCB::sys_reset();
 }

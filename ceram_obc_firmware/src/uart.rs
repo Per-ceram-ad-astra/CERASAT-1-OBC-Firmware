@@ -253,6 +253,31 @@ pub async fn read_until_idle(
 
 // ---------------------------------------------------------------- debug printing
 
+/// Write straight to the LPUART1 (debug UART) registers, bypassing the driver. For the panic
+/// and fault handlers: the driver may be mid-transfer, and `Shared` refuses access from an
+/// exception. Each wait is bounded, so an unconfigured UART gives up instead of hanging.
+pub fn emergency_debug_write(data: &[u8]) {
+    let lp = embassy_stm32::pac::LPUART1;
+    let wait = |ready: &dyn Fn() -> bool| (0..200_000u32).any(|_| ready());
+    for &b in data {
+        if !wait(&|| lp.isr().read().txe()) {
+            return;
+        }
+        lp.tdr().write(|w| w.set_dr(u16::from(b)));
+    }
+    let _ = wait(&|| lp.isr().read().tc()); // Let the last byte out before a reset.
+}
+
+/// `core::fmt` adapter for [`emergency_debug_write`].
+pub struct EmergencyDebugWriter;
+
+impl core::fmt::Write for EmergencyDebugWriter {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        emergency_debug_write(s.as_bytes());
+        Ok(())
+    }
+}
+
 /// C: `DEBUG_uart_print_str()`.
 pub fn debug_print(s: &str) {
     let _ = write(Port::Debug, s.as_bytes());
